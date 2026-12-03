@@ -145,6 +145,7 @@ What the script says, and what to tell the user:
 | "...not DoorLoop's /api/. Copy one of DoorLoop's api requests." | They copied a line that isn't DoorLoop's. Make sure the filter says `api` and pick a `properties` line. |
 | "That was a POST request" (or PUT, DELETE) | Pick a different line: one that loads data, like `properties`, not one from saving something. |
 | "DoorLoop rejected even the full copied request." | Their DoorLoop sign-in in Chrome has ended. Reload DoorLoop in Chrome (sign in again if asked), then redo steps 2 to 7. |
+| 401 from `npm run setup` or `npm run set-key` ("DoorLoop didn't accept the key" / "refused that key") | They put a token from Chrome's developer tools in as the API key. That token is the web login and only goes through `npm run web-login`. The API key is made in DoorLoop under Settings > API keys ("Zapier & API Keys"); run `npm run set-key` with that. |
 | "The trimmed login didn't work on a final check." | A one-off hiccup. Run it again. |
 | "No keychain helper for this platform." | On Linux, `secret-tool` is missing. See the Linux part of [INSTALL-AGENT.md](INSTALL-AGENT.md). |
 

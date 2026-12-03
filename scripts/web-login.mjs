@@ -14,6 +14,9 @@ import { parseCurl } from "./curl.mjs";
 
 // Headers a browser adds that never carry a login; dropped without testing.
 const BROWSER_NOISE = /^(sec-|accept-encoding$|accept-language$|cache-control$|pragma$|priority$|referer$|origin$|dnt$|upgrade-insecure-requests$|if-none-match$|if-modified-since$|content-length$)/;
+// Anti-forgery headers and cookies are kept even if a read-only check passes without them: DoorLoop could
+// demand them only on the writes (creating units) that this login exists for.
+const ALWAYS_KEEP = /csrf|xsrf/i;
 const MAX_PROBES = 40;
 let probes = 0;
 
@@ -83,8 +86,9 @@ if (request.method !== "GET") {
 const all = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !BROWSER_NOISE.test(name)));
 console.log(`\nChecking the login against ${url.host} (read-only, the same request Chrome made)...`);
 
-if (!ok(await probe(url, all))) {
-  console.error("DoorLoop rejected even the full copied request. Reload DoorLoop in Chrome, copy a fresh request and try again.");
+const first = await probe(url, all);
+if (!ok(first)) {
+  console.error(`DoorLoop rejected even the full copied request (HTTP ${first || "no answer"}). Reload DoorLoop in Chrome, copy a fresh request and try again.`);
   process.exit(1);
 }
 
@@ -97,7 +101,7 @@ if (all.authorization) {
 // Drop each header (and then each cookie) that DoorLoop doesn't need, one at a time.
 const needed = { ...all };
 for (const name of Object.keys(all)) {
-  if (name === "accept" || probes >= MAX_PROBES) continue;
+  if (name === "accept" || ALWAYS_KEEP.test(name) || probes >= MAX_PROBES) continue;
   const without = { ...needed };
   delete without[name];
   if (ok(await probe(url, without))) delete needed[name];
@@ -107,6 +111,7 @@ if (needed.cookie) {
   const keep = new Map(cookies);
   for (const [name] of cookies) {
     if (probes >= MAX_PROBES) break;
+    if (ALWAYS_KEEP.test(name)) continue;
     const trial = new Map(keep);
     trial.delete(name);
     if (ok(await probe(url, { ...needed, cookie: joinCookies(trial) }))) keep.delete(name);

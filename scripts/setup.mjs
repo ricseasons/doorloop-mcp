@@ -64,7 +64,11 @@ try {
   const me = await new DoorLoopClient(loadApiKey()).get("/users/me");
   console.log(`Connected to DoorLoop as ${me.fullName ?? me.name ?? me.email ?? me.id}.`);
 } catch (err) {
-  fail(`DoorLoop didn't accept the key: ${err.message}\nRun npm run set-key to save it again, then rerun setup.`);
+  fail(
+    `DoorLoop didn't accept the key: ${err.message}\n` +
+      "Run npm run set-key to save it again, then rerun setup. Use an API key from DoorLoop's Settings > API keys\n" +
+      "(\"Zapier & API Keys\"); a token copied from Chrome's developer tools is not an API key and gets 401 here.",
+  );
 }
 
 // The full path to node, so the apps find it even when it isn't on their PATH (nvm, Finder launches).
