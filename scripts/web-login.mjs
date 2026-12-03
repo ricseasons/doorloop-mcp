@@ -50,7 +50,7 @@ if (!process.stdin.isTTY) {
 console.log(`Copy one request from DoorLoop in your own Chrome (you stay signed in as usual):
   1. Open DoorLoop in Chrome and go to Properties.
   2. Open DevTools (Cmd+Option+I on a Mac, F12 on Windows) and pick the Network tab, then reload the page.
-  3. Type "api" in the filter box and click a request with status 200, such as "properties?...".
+  3. Type "api" in the filter box. Pick any line in the list, such as "me" or "dictionary".
   4. Right-click it and choose Copy > Copy as cURL. On Windows either "Copy as cURL (cmd)" or
      "Copy as cURL (bash)" works.
 Don't paste it anywhere. This script reads it from the clipboard and then clears the clipboard.`);
@@ -73,24 +73,27 @@ try {
   console.error(`Couldn't read the copied request: ${err.message}`);
   process.exit(1);
 }
-const url = new URL(request.url);
-if (!/(^|\.)app\.doorloop\.com$/.test(url.hostname) || !url.pathname.startsWith("/api/")) {
-  console.error(`That request went to ${url.host}${url.pathname}, not DoorLoop's /api/. Copy one of DoorLoop's api requests.`);
+const copiedUrl = new URL(request.url);
+if (!/(^|\.)app\.doorloop\.com$/.test(copiedUrl.hostname) || !copiedUrl.pathname.startsWith("/api/")) {
+  console.error(
+    `That request went to ${copiedUrl.host}${copiedUrl.pathname}, not DoorLoop's /api/. The line named "properties" is the\n` +
+      'page itself; copy one of the lines below it instead, such as "me" or "dictionary".',
+  );
   process.exit(1);
 }
-if (request.method !== "GET") {
-  console.error(`That was a ${request.method} request. Copy one that only loads data (GET), such as properties, so checking it changes nothing.`);
-  process.exit(1);
-}
+// Only the copied headers are used. Every check goes to this read-only "who am I" call on the same company
+// address, never to the copied request itself, so copying a POST (which DoorLoop's Properties page uses to
+// load its list) is fine and nothing is ever sent twice. Checked 2026-12-03: it answers 401 without a login.
+const url = new URL("/api/auth/me", copiedUrl.origin);
 
 const all = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !BROWSER_NOISE.test(name)));
-console.log(`\nChecking the login against ${url.host} (read-only, the same request Chrome made)...`);
+console.log(`\nChecking the login against ${url.host} (read-only: DoorLoop's "who am I" call)...`);
 
 // Names only, never values: lets the person (or an agent helping them) see whether the copy carried a login.
 const carried = Object.keys(all).filter((n) => n !== "accept");
 console.log(`  The copied request carries: ${carried.join(", ") || "(no headers)"}`);
 if (!all.authorization && !all.cookie) {
-  console.error("That request carries no login (no Authorization header or cookies). Copy the properties line instead, as in step 3.");
+  console.error('That request carries no login (no Authorization header or cookies). Copy a line such as "me" or "dictionary", as in step 3.');
   process.exit(1);
 }
 
@@ -104,8 +107,7 @@ if (!ok(first)) {
 // nothing, and the saved "login" would then get 401 when the server tries to add a unit.
 if (ok(await probe(url, all.accept ? { accept: all.accept } : {}))) {
   console.error(
-    `DoorLoop answers ${url.pathname} without any login, so it can't be used to find yours. Nothing saved.\n` +
-      "Run npm run web-login again and copy the line whose name starts with \"properties\" (status 200).",
+    `DoorLoop answered ${url.pathname} without any login, which it shouldn't. Nothing saved; tell whoever set this up.`,
   );
   process.exit(1);
 }

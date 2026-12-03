@@ -97,7 +97,7 @@ steps one or two at a time.
 4. **Reload the page yourself** (navigate the tab to the same address) so the requests show up in the
    panel.
 5. **Ask them to copy one line.** "In the **Filter** box at the top of that panel, type `api`, then
-   right-click a line whose name starts with `properties` and choose **Copy**, then **Copy as cURL** (on
+   right-click the line named `me` (or `dictionary`; any line in the list works) and choose **Copy**, then **Copy as cURL** (on
    Windows either **Copy as cURL (cmd)** or **(bash)** works). Don't paste it anywhere, not even here. Then go back to the terminal
    and press **Enter**, and tell me what it says."
 6. When they say it's saved, close the tab you opened unless they want it, and confirm with
@@ -120,7 +120,8 @@ step they're on rather than retrying.
 4. **Open Chrome's developer tools.** "Press **Cmd+Option+I** (Mac) or **F12** (Windows). A panel opens at
    the side or bottom. Click the **Network** tab at its top. Then reload the page (Cmd+R or F5)."
 5. **Find a DoorLoop request.** "In the **Filter** box at the top of that panel, type `api`. A list of
-   lines appears. Click one whose name starts with `properties` and whose Status says **200**."
+   lines appears. Find the one named **me** (or **dictionary**; any line in the list works). There's
+   no need for the one named just `properties`: that's the page itself, not DoorLoop's data."
 6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows there are
    two, **Copy as cURL (cmd)** and **Copy as cURL (bash)**; either works. Not **Copy all as cURL**, **Copy
    as PowerShell**, **Copy as fetch** or **Copy link address**. Don't paste it anywhere, not even here."
@@ -130,6 +131,14 @@ step they're on rather than retrying.
 
 You can close the developer tools panel afterwards. Nothing needs to restart: the server reads the saved
 login on each call. Call `web_login_status` again to confirm, then carry on with what the user asked for.
+
+What the script uses (checked in Rico's Chrome on 2026-12-03): every request DoorLoop's web app makes to
+`<company>.app.doorloop.com/api/` carries an `Authorization: Bearer ...` header and a `tokenid` header, and
+no CSRF header, even on POSTs. The Properties page loads its list with POSTs, so there is no
+`properties?...` GET line to copy. The script only takes the headers from the copied line and checks them
+against `GET /api/auth/me` (401 without a login), so any line from the list works, POSTs included, and the
+copied request is never sent again. `csrf-token` answers without a login, which is why replaying the
+copied request (the old behaviour) could save an empty login.
 
 ## 4. If something goes wrong
 
@@ -141,10 +150,9 @@ What the script says, and what to tell the user:
 | "The clipboard doesn't hold a copied request." | Something else got copied after step 6, or the copy didn't take. Run `npm run web-login` again and redo steps 5 and 6. |
 | "The clipboard holds a web address" | They copied a link or the page address, which carries no login. Redo step 6 and pick **Copy as cURL**. |
 | "That was "Copy as PowerShell"" (or fetch, or "Copy all as cURL") | Wrong item in the Copy menu. Redo step 6 and pick **Copy as cURL** (on Windows, cmd or bash). |
-| "That request carries no login" or "DoorLoop answers ... without any login" | They copied an `api` line that isn't tied to their sign-in. Redo steps 5 and 6 and pick the line whose name starts with `properties`. |
+| "That request carries no login" | They copied a line with no sign-in in it. Redo steps 5 and 6 and pick the line named `me`. |
 | "Couldn't read the copied request" | A copy this script doesn't understand. Make sure they're on the latest version (`npm run update`), then redo steps 2 to 7. |
-| "...not DoorLoop's /api/. Copy one of DoorLoop's api requests." | They copied a line that isn't DoorLoop's. Make sure the filter says `api` and pick a `properties` line. |
-| "That was a POST request" (or PUT, DELETE) | Pick a different line: one that loads data, like `properties`, not one from saving something. |
+| "...not DoorLoop's /api/." | They copied the page itself (named `properties`) or a line that isn't DoorLoop's. Make sure the filter says `api` and pick the line named `me`. |
 | "DoorLoop rejected even the full copied request." | Their DoorLoop sign-in in Chrome has ended. Reload DoorLoop in Chrome (sign in again if asked), then redo steps 2 to 7. |
 | 401 from `npm run setup` or `npm run set-key` ("DoorLoop didn't accept the key" / "refused that key") | They put a token from Chrome's developer tools in as the API key. That token is the web login and only goes through `npm run web-login`. The API key is made in DoorLoop under Settings > API keys ("Zapier & API Keys"); run `npm run set-key` with that. |
 | "The trimmed login didn't work on a final check." | A one-off hiccup. Run it again. |
