@@ -3,7 +3,8 @@
 You're an agent (Claude Code, Claude Desktop or similar) using this DoorLoop MCP server. A few DoorLoop
 actions only work through the DoorLoop web app, not with the API key: today that's **adding units**
 (`create_unit`) and **adding a property with its units** (`create_property_with_units`). DoorLoop answers
-those with `405 Access Denied` for an API key.
+those with `405 Access Denied` for an API key. If you find another call like that, see "Calls that only work through
+Chrome" in [AGENTS.md](AGENTS.md).
 
 The server can still make those calls without Chrome if the user has saved a **web login**: a copy of the
 sign-in DoorLoop's web app uses, stored in the computer's keychain by `npm run web-login`. This page tells
