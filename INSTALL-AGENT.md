@@ -133,8 +133,9 @@ Setup ends with a list of what's left by hand. Pass on the ones that apply as on
 - **Claude Desktop skills:** in Claude Desktop, go to Settings > Capabilities > Skills and upload each zip
   from the `skill-zips` folder. (Open it for them: `open skill-zips` on Mac, `explorer skill-zips` on
   Windows.)
-- **Adding units or new properties:** install the Claude in Chrome extension and allow it. Walk them through
-  [skills/doorloop-web-forms/SETUP.md](skills/doorloop-web-forms/SETUP.md) one step at a time.
+- **Adding units or new properties:** save a DoorLoop web login with `npm run web-login`. Walk them through
+  it with [WEB-LOGIN-AGENT.md](WEB-LOGIN-AGENT.md). Without one, units go through Claude in Chrome instead:
+  walk them through [skills/doorloop-web-forms/SETUP.md](skills/doorloop-web-forms/SETUP.md).
 - **Before adding units:** be signed in to DoorLoop in Chrome. Claude never signs in for them.
 
 ## Updating
