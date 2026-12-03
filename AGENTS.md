@@ -9,7 +9,8 @@ working in this repo or helping a user run it.
 - **Installing, setting up or updating:** follow [INSTALL-AGENT.md](INSTALL-AGENT.md).
 - **Adding units or properties, or the "web login" is missing or expired:** follow
   [WEB-LOGIN-AGENT.md](WEB-LOGIN-AGENT.md). It covers checking for the saved web login and walking the user
-  through `npm run web-login` to save or renew it, step by step.
+  through `npm run web-login` to save or renew it, step by step. With the Claude in Chrome tools, you open
+  and reload DoorLoop in their Chrome and they only copy one request; without them, they do every step by hand.
 
 ## Contributing
 

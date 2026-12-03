@@ -26,6 +26,11 @@ before the next one.
   `works`, `missing` or `rejected`, plus the expiry date.
 - **Don't sign in to DoorLoop for the user,** and don't use an automated browser to fetch the login. An
   older `npm run login` that did that failed: Google blocks automated browsers. Don't suggest it.
+- **Don't pull the login out of Chrome with Claude in Chrome.** Use it only to open and reload pages (step
+  3A). Don't read cookies, storage or request headers with it, and don't work around the extension when it
+  blocks something (it hides DoorLoop's session storage on purpose). Checked 2026-12-03: the login isn't in
+  any cookie or storage the extension can read, and a request made from the page without the app's own
+  login header gets `401`, so there's nothing to gain anyway.
 - **The API key is separate.** It's saved by `npm run set-key` (see [INSTALL-AGENT.md](INSTALL-AGENT.md))
   and never expires. The web login does not replace it and is only needed for units and properties.
 - Saving the web login creates nothing in DoorLoop. Creating units still needs the user's OK first (the
@@ -57,12 +62,51 @@ Explain why, and give them the choice. For example:
 > can add the units by filling in DoorLoop's forms in Chrome instead (that needs the Claude in Chrome
 > extension)."
 
-If they'd rather use Chrome, follow the [`doorloop-web-forms` skill](skills/doorloop-web-forms/SKILL.md).
+If they'd rather use the forms, follow the [`doorloop-web-forms` skill](skills/doorloop-web-forms/SKILL.md).
 
 ## 3. Walk them through it
 
-Ask whether they're on a Mac or Windows if you don't know, and only show the steps for theirs. Send these
-one or two at a time.
+Use **3A** if you have the Claude in Chrome tools (`mcp__claude-in-chrome__*`, loaded or through tool
+search) and they reach the user's Chrome. You do the page work; the user only opens the developer tools,
+copies one line and presses Enter. Otherwise use **3B**.
+
+Not every session gets the Chrome tools, even with the extension installed and connected. On Rico's Mac,
+Remote Control sessions got none (2026-10-26). A local `claude --chrome` session, the Claude desktop app
+with the extension connected, and a cloud session linked to the user's browser do. If you don't have them,
+don't spend long on it: say in one line that you can't drive their Chrome from here, and use 3B.
+
+Ask whether they're on a Mac or Windows if you don't know, and only show the steps for theirs. Send the
+steps one or two at a time.
+
+### 3A. With Claude in Chrome (preferred)
+
+1. **Start the script.** Give steps 1 and 2 of 3B (open a terminal in the doorloop-mcp folder, run
+   `npm run web-login`, leave it open).
+2. **Open DoorLoop yourself.** If `web_login_status` gave a `host`, open
+   `https://<host>/properties` in a new tab of their Chrome; otherwise open `https://app.doorloop.com`.
+   Read the page text (not a screenshot) to check where it landed:
+   - A sign-in page: ask them to sign in in that tab the way they normally do, and wait for "done". Never
+     type their email or password.
+   - DoorLoop sends people to their company's address (like `<company>.app.doorloop.com`). If that's not
+     the `host` from `web_login_status` and they have more than one DoorLoop company, ask which one this
+     login is for and open that one.
+   - Then go to the **Properties** page in that tab if you aren't there yet.
+3. **Ask them to open the developer tools in that tab.** "In the Chrome tab I just opened (DoorLoop,
+   Properties), press **Cmd+Option+I** (Mac) or **F12** (Windows) and click **Network** at the top of the
+   panel that opens. Tell me when it's open." The extension can't open this panel for them.
+4. **Reload the page yourself** (navigate the tab to the same address) so the requests show up in the
+   panel.
+5. **Ask them to copy one line.** "In the **Filter** box at the top of that panel, type `api`, then
+   right-click a line whose name starts with `properties` and choose **Copy**, then **Copy as cURL** (on
+   Windows **Copy as cURL (bash)**). Don't paste it anywhere, not even here. Then go back to the terminal
+   and press **Enter**, and tell me what it says."
+6. When they say it's saved, close the tab you opened unless they want it, and confirm with
+   `web_login_status`.
+
+If anything in 3A goes wrong (the tab won't open, the extension stops answering), switch to 3B from the
+step they're on rather than retrying.
+
+### 3B. By hand
 
 1. **Open a terminal in the doorloop-mcp folder.**
    - Mac: "Open the Terminal app (press Cmd+Space, type Terminal, press Enter). Then type
