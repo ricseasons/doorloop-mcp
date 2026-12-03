@@ -86,9 +86,27 @@ if (request.method !== "GET") {
 const all = Object.fromEntries(Object.entries(request.headers).filter(([name]) => !BROWSER_NOISE.test(name)));
 console.log(`\nChecking the login against ${url.host} (read-only, the same request Chrome made)...`);
 
+// Names only, never values: lets the person (or an agent helping them) see whether the copy carried a login.
+const carried = Object.keys(all).filter((n) => n !== "accept");
+console.log(`  The copied request carries: ${carried.join(", ") || "(no headers)"}`);
+if (!all.authorization && !all.cookie) {
+  console.error("That request carries no login (no Authorization header or cookies). Copy the properties line instead, as in step 3.");
+  process.exit(1);
+}
+
 const first = await probe(url, all);
 if (!ok(first)) {
   console.error(`DoorLoop rejected even the full copied request (HTTP ${first || "no answer"}). Reload DoorLoop in Chrome, copy a fresh request and try again.`);
+  process.exit(1);
+}
+
+// A request DoorLoop answers without any login can't tell which headers are the login: trimming would keep
+// nothing, and the saved "login" would then get 401 when the server tries to add a unit.
+if (ok(await probe(url, all.accept ? { accept: all.accept } : {}))) {
+  console.error(
+    `DoorLoop answers ${url.pathname} without any login, so it can't be used to find yours. Nothing saved.\n` +
+      "Run npm run web-login again and copy the line whose name starts with \"properties\" (status 200).",
+  );
   process.exit(1);
 }
 

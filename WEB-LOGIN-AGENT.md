@@ -141,6 +141,7 @@ What the script says, and what to tell the user:
 | "The clipboard doesn't hold a copied request." | Something else got copied after step 6, or the copy didn't take. Run `npm run web-login` again and redo steps 5 and 6. |
 | "The clipboard holds a web address" | They copied a link or the page address, which carries no login. Redo step 6 and pick **Copy as cURL**. |
 | "That was "Copy as PowerShell"" (or fetch, or "Copy all as cURL") | Wrong item in the Copy menu. Redo step 6 and pick **Copy as cURL** (on Windows, cmd or bash). |
+| "That request carries no login" or "DoorLoop answers ... without any login" | They copied an `api` line that isn't tied to their sign-in. Redo steps 5 and 6 and pick the line whose name starts with `properties`. |
 | "Couldn't read the copied request" | A copy this script doesn't understand. Make sure they're on the latest version (`npm run update`), then redo steps 2 to 7. |
 | "...not DoorLoop's /api/. Copy one of DoorLoop's api requests." | They copied a line that isn't DoorLoop's. Make sure the filter says `api` and pick a `properties` line. |
 | "That was a POST request" (or PUT, DELETE) | Pick a different line: one that loads data, like `properties`, not one from saving something. |
