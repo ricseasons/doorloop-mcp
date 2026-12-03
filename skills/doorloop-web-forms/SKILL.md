@@ -30,6 +30,7 @@ If a call says the web login expired or none is saved, ask the person to run `np
 doorloop-mcp folder (it walks them through copying one request from Chrome's DevTools; they never paste the
 login to you). Then try again, or use Chrome below if they'd rather not. Never ask for a token, cookie or
 header value, and never accept one pasted into chat: tell them to run `npm run web-login` instead.
+The step-by-step wording for walking them through it is in the repo's `WEB-LOGIN-AGENT.md`.
 
 ## Before you start (Chrome)
 
