@@ -98,7 +98,7 @@ steps one or two at a time.
    panel.
 5. **Ask them to copy one line.** "In the **Filter** box at the top of that panel, type `api`, then
    right-click a line whose name starts with `properties` and choose **Copy**, then **Copy as cURL** (on
-   Windows **Copy as cURL (bash)**). Don't paste it anywhere, not even here. Then go back to the terminal
+   Windows either **Copy as cURL (cmd)** or **(bash)** works). Don't paste it anywhere, not even here. Then go back to the terminal
    and press **Enter**, and tell me what it says."
 6. When they say it's saved, close the tab you opened unless they want it, and confirm with
    `web_login_status`.
@@ -121,8 +121,9 @@ step they're on rather than retrying.
    the side or bottom. Click the **Network** tab at its top. Then reload the page (Cmd+R or F5)."
 5. **Find a DoorLoop request.** "In the **Filter** box at the top of that panel, type `api`. A list of
    lines appears. Click one whose name starts with `properties` and whose Status says **200**."
-6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows pick
-   **Copy as cURL (bash)**. Don't paste it anywhere, not even here."
+6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows there are
+   two, **Copy as cURL (cmd)** and **Copy as cURL (bash)**; either works. Not **Copy all as cURL**, **Copy
+   as PowerShell**, **Copy as fetch** or **Copy link address**. Don't paste it anywhere, not even here."
 7. **Finish in the terminal.** "Go back to the terminal window and press **Enter**. It checks the login
    with DoorLoop for about a minute, then says **Saved your DoorLoop web login** and when it expires.
    Tell me when you see that."
@@ -138,6 +139,9 @@ What the script says, and what to tell the user:
 | --- | --- |
 | "Run this yourself in a terminal window." | It has to be typed into their own Terminal or PowerShell window, not run by you. Go back to step 1. |
 | "The clipboard doesn't hold a copied request." | Something else got copied after step 6, or the copy didn't take. Run `npm run web-login` again and redo steps 5 and 6. |
+| "The clipboard holds a web address" | They copied a link or the page address, which carries no login. Redo step 6 and pick **Copy as cURL**. |
+| "That was "Copy as PowerShell"" (or fetch, or "Copy all as cURL") | Wrong item in the Copy menu. Redo step 6 and pick **Copy as cURL** (on Windows, cmd or bash). |
+| "Couldn't read the copied request" | A copy this script doesn't understand. Make sure they're on the latest version (`npm run update`), then redo steps 2 to 7. |
 | "...not DoorLoop's /api/. Copy one of DoorLoop's api requests." | They copied a line that isn't DoorLoop's. Make sure the filter says `api` and pick a `properties` line. |
 | "That was a POST request" (or PUT, DELETE) | Pick a different line: one that loads data, like `properties`, not one from saving something. |
 | "DoorLoop rejected even the full copied request." | Their DoorLoop sign-in in Chrome has ended. Reload DoorLoop in Chrome (sign in again if asked), then redo steps 2 to 7. |

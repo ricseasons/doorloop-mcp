@@ -116,7 +116,7 @@ npm run web-login -- --delete  # removes the saved web login
 ```
 
 You stay signed in to DoorLoop in your own Chrome as usual. In DevTools' Network tab you right-click one of
-DoorLoop's `api` requests and choose **Copy as cURL**; the script reads it from the clipboard, clears the
+DoorLoop's `api` requests and choose **Copy as cURL** (on Windows, cmd or bash both work); the script reads it from the clipboard, clears the
 clipboard, and replays it (a read-only GET) with fewer and fewer headers to find the ones DoorLoop actually
 needs. It prints which headers and cookies those are (names only) and when the login expires if DoorLoop
 says, then saves only those to the Mac Keychain, Windows Credential Manager or Linux Secret Service. Nothing

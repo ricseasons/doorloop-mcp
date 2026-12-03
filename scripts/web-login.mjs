@@ -48,7 +48,8 @@ console.log(`Copy one request from DoorLoop in your own Chrome (you stay signed 
   1. Open DoorLoop in Chrome and go to Properties.
   2. Open DevTools (Cmd+Option+I on a Mac, F12 on Windows) and pick the Network tab, then reload the page.
   3. Type "api" in the filter box and click a request with status 200, such as "properties?...".
-  4. Right-click it and choose Copy > Copy as cURL (on Windows: Copy as cURL (bash)).
+  4. Right-click it and choose Copy > Copy as cURL. On Windows either "Copy as cURL (cmd)" or
+     "Copy as cURL (bash)" works.
 Don't paste it anywhere. This script reads it from the clipboard and then clears the clipboard.`);
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 await rl.question("\nPress Enter once you've copied it. ");
@@ -56,8 +57,9 @@ rl.close();
 
 const copied = readClipboard();
 clearClipboard();
-if (!copied || !/^\s*curl\s/.test(copied)) {
-  console.error("The clipboard doesn't hold a copied request. Use Copy > Copy as cURL, then run this again.");
+const problem = describeWrongCopy(copied);
+if (problem) {
+  console.error(problem);
   process.exit(1);
 }
 
@@ -188,6 +190,19 @@ function describeExpiry(iso) {
   return hours < 48 ? `on ${when} (in about ${Math.round(hours)} hours)` : `on ${when} (in about ${Math.round(hours / 24)} days)`;
 }
 
+// Says what went wrong when the clipboard holds something other than one copied cURL request.
+function describeWrongCopy(text) {
+  const t = (text ?? "").trim();
+  const again = "Run npm run web-login again, then in Chrome's Network tab right-click a DoorLoop api request and choose Copy > Copy as cURL.";
+  if (!t) return `The clipboard is empty. ${again}`;
+  if (/^https?:\/\//i.test(t)) return `The clipboard holds a web address, not a copied request (a link or the page address carries no login). ${again}`;
+  if (/Invoke-WebRequest|Invoke-RestMethod|New-Object\s+Microsoft\.PowerShell/i.test(t)) return `That was "Copy as PowerShell". ${again}`;
+  if (/^(await\s+)?fetch\s*\(/.test(t)) return `That was "Copy as fetch". ${again}`;
+  if (!/^curl(\.exe)?\s/i.test(t)) return `The clipboard doesn't hold a copied request. ${again}`;
+  if ((t.match(/^curl(\.exe)?\s/gim) ?? []).length > 1) return `That was "Copy all as cURL", which copies every request. Copy just one: Copy > Copy as cURL. ${again}`;
+  return undefined;
+}
+
 function readClipboard() {
   const cmd =
     process.platform === "darwin"
@@ -206,7 +221,7 @@ function clearClipboard() {
     process.platform === "darwin"
       ? ["pbcopy", []]
       : process.platform === "win32"
-        ? ["powershell.exe", ["-NoProfile", "-Command", "Set-Clipboard -Value $null"]]
+        ? ["clip.exe", []]
         : process.env.WAYLAND_DISPLAY
           ? ["wl-copy", ["--clear"]]
           : ["xclip", ["-selection", "clipboard"]];
