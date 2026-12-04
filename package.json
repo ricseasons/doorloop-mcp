@@ -12,7 +12,7 @@
     "web-login": "node scripts/web-login.mjs",
     "setup": "node scripts/setup.mjs",
     "update": "git pull --ff-only && node scripts/setup.mjs",
-    "eval:tools": "npm run build && node --test evals/tools.test.mjs",
+    "eval:tools": "npm run build && node --test evals/tools.test.mjs evals/curl.test.mjs",
     "eval": "npm run build && node evals/run.mjs"
   },
   "license": "UNLICENSED",

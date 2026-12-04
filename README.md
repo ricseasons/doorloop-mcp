@@ -115,12 +115,14 @@ npm run web-login -- --check   # "works", or "rejected" when it's time to run it
 npm run web-login -- --delete  # removes the saved web login
 ```
 
-You stay signed in to DoorLoop in your own Chrome as usual. In DevTools' Network tab you right-click one of
-DoorLoop's `api` requests and choose **Copy as cURL**; the script reads it from the clipboard, clears the
-clipboard, and replays it (a read-only GET) with fewer and fewer headers to find the ones DoorLoop actually
-needs. It prints which headers and cookies those are (names only) and when the login expires if DoorLoop
-says, then saves only those to the Mac Keychain, Windows Credential Manager or Linux Secret Service. Nothing
-is printed, pasted into chat or written to a file. When DoorLoop stops accepting it, the tools say so and
+You stay signed in to DoorLoop in your own Chrome as usual. In DevTools' Network tab you filter on `api`,
+right-click any of DoorLoop's requests (such as `me`) and choose **Copy as cURL** (on Windows, cmd or bash
+both work). The script reads it from the clipboard, clears the clipboard, and takes only its headers: it
+checks them against DoorLoop's read-only "who am I" call (`GET /api/auth/me`) with fewer and fewer headers
+to find the ones DoorLoop actually needs, so the copied request itself is never sent again. It prints which
+headers and cookies those are (names only) and when the login expires if DoorLoop says, then saves only
+those to the Mac Keychain, Windows Credential Manager or Linux Secret Service. Nothing is printed, pasted
+into chat or written to a file. When DoorLoop stops accepting it, the tools say so and
 you run `npm run web-login` again.
 
 An earlier attempt (`npm run login`, branch `web-login`) captured only the `Authorization` header from an
