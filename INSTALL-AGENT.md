@@ -126,17 +126,22 @@ Start a new Claude Code session, because the current one won't see the new serve
 quit and reopen). Then ask "who am I in DoorLoop?", which calls the `whoami` tool. It should answer with
 the user's DoorLoop name.
 
-## 7. Only the user can do these
+## 7. Save the web login (for adding units)
+
+Ask: "Will you want me to add units or new properties in DoorLoop? That needs one more two-minute step: a
+sign-in copied from DoorLoop in your Chrome." If yes, follow [WEB-LOGIN-AGENT.md](WEB-LOGIN-AGENT.md) from
+its step 3 now, while the terminal is open. You know it worked when `npm run web-login -- --check` prints
+`works`. If not now, skip it: the server asks for it the first time they add a unit.
+
+## 8. Only the user can do these
 
 Setup ends with a list of what's left by hand. Pass on the ones that apply as one short list:
 
 - **Claude Desktop skills:** in Claude Desktop, go to Settings > Capabilities > Skills and upload each zip
   from the `skill-zips` folder. (Open it for them: `open skill-zips` on Mac, `explorer skill-zips` on
   Windows.)
-- **Adding units or new properties:** save a DoorLoop web login with `npm run web-login`. Walk them through
-  it with [WEB-LOGIN-AGENT.md](WEB-LOGIN-AGENT.md). Without one, units go through Claude in Chrome instead:
-  walk them through [skills/doorloop-web-forms/SETUP.md](skills/doorloop-web-forms/SETUP.md).
-- **Before adding units:** be signed in to DoorLoop in Chrome. Claude never signs in for them.
+- **Adding units or new properties,** if they skipped step 7: `npm run web-login`, walked through with
+  [WEB-LOGIN-AGENT.md](WEB-LOGIN-AGENT.md). It lasts about 30 days, then they run it again.
 
 ## Updating
 

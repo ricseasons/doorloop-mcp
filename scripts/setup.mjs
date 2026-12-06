@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSy
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { hasKey, keychainSupported } from "./keychain.mjs";
+import { WEB_LOGIN_ACCOUNT, hasKey, keychainSupported } from "./keychain.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WINDOWS = process.platform === "win32";
@@ -64,7 +64,11 @@ try {
   const me = await new DoorLoopClient(loadApiKey()).get("/users/me");
   console.log(`Connected to DoorLoop as ${me.fullName ?? me.name ?? me.email ?? me.id}.`);
 } catch (err) {
-  fail(`DoorLoop didn't accept the key: ${err.message}\nRun npm run set-key to save it again, then rerun setup.`);
+  fail(
+    `DoorLoop didn't accept the key: ${err.message}\n` +
+      "Run npm run set-key to save it again, then rerun setup. Use an API key from DoorLoop's Settings > API keys\n" +
+      "(\"Zapier & API Keys\"); a token copied from Chrome's developer tools is not an API key and gets 401 here.",
+  );
 }
 
 // The full path to node, so the apps find it even when it isn't on their PATH (nvm, Finder launches).
@@ -87,8 +91,7 @@ const skillNames = readdirSync(join(ROOT, "skills")).filter((name) => existsSync
 linkSkills();
 zipSkills();
 
-todo.push("For adding units: install Claude in Chrome and allow it (skills/doorloop-web-forms/SETUP.md).");
-todo.push("Sign in to DoorLoop in Chrome before asking Claude to add units.");
+if (!hasKey(WEB_LOGIN_ACCOUNT)) todo.push("For adding units or properties: run npm run web-login once (lasts about 30 days; see WEB-LOGIN-AGENT.md).");
 
 console.log("\nSetup is done. Left to do by hand:");
 for (const item of todo) console.log(`  - ${item}`);

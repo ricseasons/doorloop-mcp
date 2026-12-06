@@ -8,7 +8,8 @@ Chrome" in [AGENTS.md](AGENTS.md).
 
 The server can still make those calls without Chrome if the user has saved a **web login**: a copy of the
 sign-in DoorLoop's web app uses, stored in the computer's keychain by `npm run web-login`. This page tells
-you how to check for it and how to walk the user through saving or renewing it.
+you how to check for it and how to walk the user through saving or renewing it, either on its own or as
+the last step of setup ([INSTALL-AGENT.md](INSTALL-AGENT.md) sends you here).
 
 The user may not be technical. Use plain words, give one step at a time, and wait for them to say "done"
 before the next one.
@@ -97,8 +98,8 @@ steps one or two at a time.
 4. **Reload the page yourself** (navigate the tab to the same address) so the requests show up in the
    panel.
 5. **Ask them to copy one line.** "In the **Filter** box at the top of that panel, type `api`, then
-   right-click a line whose name starts with `properties` and choose **Copy**, then **Copy as cURL** (on
-   Windows **Copy as cURL (bash)**). Don't paste it anywhere, not even here. Then go back to the terminal
+   right-click the line named `me` (or `dictionary`; any line in the list works) and choose **Copy**, then **Copy as cURL** (on
+   Windows either **Copy as cURL (cmd)** or **(bash)** works). Don't paste it anywhere, not even here. Then go back to the terminal
    and press **Enter**, and tell me what it says."
 6. When they say it's saved, close the tab you opened unless they want it, and confirm with
    `web_login_status`.
@@ -120,15 +121,44 @@ step they're on rather than retrying.
 4. **Open Chrome's developer tools.** "Press **Cmd+Option+I** (Mac) or **F12** (Windows). A panel opens at
    the side or bottom. Click the **Network** tab at its top. Then reload the page (Cmd+R or F5)."
 5. **Find a DoorLoop request.** "In the **Filter** box at the top of that panel, type `api`. A list of
-   lines appears. Click one whose name starts with `properties` and whose Status says **200**."
-6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows pick
-   **Copy as cURL (bash)**. Don't paste it anywhere, not even here."
+   lines appears. You may need to scroll it, or click the **Name** column header to sort it. Find the one named **me** (or **dictionary**; any line in the list works). There's
+   no need for the one named just `properties`: that's the page itself, not DoorLoop's data."
+6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows there are
+   two, **Copy as cURL (cmd)** and **Copy as cURL (bash)**; either works. Not **Copy all as cURL**, **Copy
+   as PowerShell**, **Copy as fetch** or **Copy link address**. Don't paste it anywhere, not even here."
 7. **Finish in the terminal.** "Go back to the terminal window and press **Enter**. It checks the login
    with DoorLoop for about a minute, then says **Saved your DoorLoop web login** and when it expires.
-   Tell me when you see that."
+   Tell me when you see that, or copy what it printed here (it never shows the login itself)."
+
+A good run prints something like this (from Rico's Mac, 2026-12-06; the company address and names may
+differ slightly):
+
+```
+Checking the login against bslm.app.doorloop.com (read-only: DoorLoop's "who am I" call)...
+  The copied request carries: authorization, cookie, tokenid, user-agent
+  Authorization header alone: rejected (HTTP 401)
+  Cookies DoorLoop needs: browser_session_id, token, csrfToken
+  Headers DoorLoop needs: cookie, tokenid
+
+Saved your DoorLoop web login for bslm.app.doorloop.com to the keychain.
+It expires on 12/22/2026, 10:31:02 PM (in about 17 days).
+```
+
+"Authorization header alone: rejected" is normal: DoorLoop needs the `tokenid` header and its sign-in
+cookies (including `csrfToken`), and the script keeps exactly those. Then run
+`npm run web-login -- --check` yourself; it should print `works` and the same expiry.
 
 You can close the developer tools panel afterwards. Nothing needs to restart: the server reads the saved
 login on each call. Call `web_login_status` again to confirm, then carry on with what the user asked for.
+
+What the script uses (checked in Rico's Chrome on 2026-12-03 and on his Mac on 2026-12-06): every request
+DoorLoop's web app makes to `<company>.app.doorloop.com/api/` carries an `Authorization: Bearer ...` header,
+a `tokenid` header and the sign-in cookies, and no CSRF header, even on POSTs. What actually works outside
+Chrome is `tokenid` plus the cookies `browser_session_id`, `token` and `csrfToken`. The Properties page loads its list with POSTs, so there is no
+`properties?...` GET line to copy. The script only takes the headers from the copied line and checks them
+against `GET /api/auth/me` (401 without a login), so any line from the list works, POSTs included, and the
+copied request is never sent again. `csrf-token` answers without a login, which is why replaying the
+copied request (the old behaviour) could save an empty login.
 
 ## 4. If something goes wrong
 
@@ -138,9 +168,13 @@ What the script says, and what to tell the user:
 | --- | --- |
 | "Run this yourself in a terminal window." | It has to be typed into their own Terminal or PowerShell window, not run by you. Go back to step 1. |
 | "The clipboard doesn't hold a copied request." | Something else got copied after step 6, or the copy didn't take. Run `npm run web-login` again and redo steps 5 and 6. |
-| "...not DoorLoop's /api/. Copy one of DoorLoop's api requests." | They copied a line that isn't DoorLoop's. Make sure the filter says `api` and pick a `properties` line. |
-| "That was a POST request" (or PUT, DELETE) | Pick a different line: one that loads data, like `properties`, not one from saving something. |
+| "The clipboard holds a web address" | They copied a link or the page address, which carries no login. Redo step 6 and pick **Copy as cURL**. |
+| "That was "Copy as PowerShell"" (or fetch, or "Copy all as cURL") | Wrong item in the Copy menu. Redo step 6 and pick **Copy as cURL** (on Windows, cmd or bash). |
+| "That request carries no login" | They copied a line with no sign-in in it. Redo steps 5 and 6 and pick the line named `me`. |
+| "Couldn't read the copied request" | A copy this script doesn't understand. Make sure they're on the latest version (`npm run update`), then redo steps 2 to 7. |
+| "...not DoorLoop's /api/." | They copied the page itself (named `properties`) or a line that isn't DoorLoop's. Make sure the filter says `api` and pick the line named `me`. |
 | "DoorLoop rejected even the full copied request." | Their DoorLoop sign-in in Chrome has ended. Reload DoorLoop in Chrome (sign in again if asked), then redo steps 2 to 7. |
+| 401 from `npm run setup` or `npm run set-key` ("DoorLoop didn't accept the key" / "refused that key") | They put a token from Chrome's developer tools in as the API key. That token is the web login and only goes through `npm run web-login`. The API key is made in DoorLoop under Settings > API keys ("Zapier & API Keys"); run `npm run set-key` with that. |
 | "The trimmed login didn't work on a final check." | A one-off hiccup. Run it again. |
 | "No keychain helper for this platform." | On Linux, `secret-tool` is missing. See the Linux part of [INSTALL-AGENT.md](INSTALL-AGENT.md). |
 
