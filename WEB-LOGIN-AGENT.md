@@ -8,7 +8,8 @@ Chrome" in [AGENTS.md](AGENTS.md).
 
 The server can still make those calls without Chrome if the user has saved a **web login**: a copy of the
 sign-in DoorLoop's web app uses, stored in the computer's keychain by `npm run web-login`. This page tells
-you how to check for it and how to walk the user through saving or renewing it.
+you how to check for it and how to walk the user through saving or renewing it, either on its own or as
+the last step of setup ([INSTALL-AGENT.md](INSTALL-AGENT.md) sends you here).
 
 The user may not be technical. Use plain words, give one step at a time, and wait for them to say "done"
 before the next one.
@@ -120,21 +121,40 @@ step they're on rather than retrying.
 4. **Open Chrome's developer tools.** "Press **Cmd+Option+I** (Mac) or **F12** (Windows). A panel opens at
    the side or bottom. Click the **Network** tab at its top. Then reload the page (Cmd+R or F5)."
 5. **Find a DoorLoop request.** "In the **Filter** box at the top of that panel, type `api`. A list of
-   lines appears. Find the one named **me** (or **dictionary**; any line in the list works). There's
+   lines appears. You may need to scroll it, or click the **Name** column header to sort it. Find the one named **me** (or **dictionary**; any line in the list works). There's
    no need for the one named just `properties`: that's the page itself, not DoorLoop's data."
 6. **Copy it.** "Right-click that line and choose **Copy**, then **Copy as cURL**. On Windows there are
    two, **Copy as cURL (cmd)** and **Copy as cURL (bash)**; either works. Not **Copy all as cURL**, **Copy
    as PowerShell**, **Copy as fetch** or **Copy link address**. Don't paste it anywhere, not even here."
 7. **Finish in the terminal.** "Go back to the terminal window and press **Enter**. It checks the login
    with DoorLoop for about a minute, then says **Saved your DoorLoop web login** and when it expires.
-   Tell me when you see that."
+   Tell me when you see that, or copy what it printed here (it never shows the login itself)."
+
+A good run prints something like this (from Rico's Mac, 2026-12-06; the company address and names may
+differ slightly):
+
+```
+Checking the login against bslm.app.doorloop.com (read-only: DoorLoop's "who am I" call)...
+  The copied request carries: authorization, cookie, tokenid, user-agent
+  Authorization header alone: rejected (HTTP 401)
+  Cookies DoorLoop needs: browser_session_id, token, csrfToken
+  Headers DoorLoop needs: cookie, tokenid
+
+Saved your DoorLoop web login for bslm.app.doorloop.com to the keychain.
+It expires on 12/22/2026, 10:31:02 PM (in about 17 days).
+```
+
+"Authorization header alone: rejected" is normal: DoorLoop needs the `tokenid` header and its sign-in
+cookies (including `csrfToken`), and the script keeps exactly those. Then run
+`npm run web-login -- --check` yourself; it should print `works` and the same expiry.
 
 You can close the developer tools panel afterwards. Nothing needs to restart: the server reads the saved
 login on each call. Call `web_login_status` again to confirm, then carry on with what the user asked for.
 
-What the script uses (checked in Rico's Chrome on 2026-12-03): every request DoorLoop's web app makes to
-`<company>.app.doorloop.com/api/` carries an `Authorization: Bearer ...` header and a `tokenid` header, and
-no CSRF header, even on POSTs. The Properties page loads its list with POSTs, so there is no
+What the script uses (checked in Rico's Chrome on 2026-12-03 and on his Mac on 2026-12-06): every request
+DoorLoop's web app makes to `<company>.app.doorloop.com/api/` carries an `Authorization: Bearer ...` header,
+a `tokenid` header and the sign-in cookies, and no CSRF header, even on POSTs. What actually works outside
+Chrome is `tokenid` plus the cookies `browser_session_id`, `token` and `csrfToken`. The Properties page loads its list with POSTs, so there is no
 `properties?...` GET line to copy. The script only takes the headers from the copied line and checks them
 against `GET /api/auth/me` (401 without a login), so any line from the list works, POSTs included, and the
 copied request is never sent again. `csrf-token` answers without a login, which is why replaying the
